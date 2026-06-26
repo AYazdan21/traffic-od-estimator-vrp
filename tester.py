@@ -7,8 +7,7 @@ warnings.filterwarnings('ignore')
 
 from generator import DataGenerator
 from estimator import ODEstimator
-from vrp_solver import VRPSolver
-from main import calculate_demands
+from vrp_solver import VRPSolver, calculate_demands
 
 def run_scenario(nodes=15, origins=4, dests=4, noise=1.0, reg=0.5, run_vrp=False, seed=42):
     """
