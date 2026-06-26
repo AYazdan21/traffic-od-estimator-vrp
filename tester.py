@@ -9,7 +9,9 @@ from generator import DataGenerator
 from estimator import ODEstimator
 from vrp_solver import VRPSolver, calculate_demands
 
-def run_scenario(nodes=15, origins=4, dests=4, noise=1.0, reg=0.5, run_vrp=False, seed=42):
+from typing import Any, Dict, List
+
+def run_scenario(nodes: int = 15, origins: int = 4, dests: int = 4, noise: float = 1.0, reg: float = 0.5, run_vrp: bool = False, seed: int = 42) -> Dict[str, Any]:
     """
     Runs a single simulation scenario and returns the error metrics.
     """
@@ -40,9 +42,15 @@ def run_scenario(nodes=15, origins=4, dests=4, noise=1.0, reg=0.5, run_vrp=False
             demands_true[0] = 0
             demands_est[0] = 0
             
-            # Use high capacity to ensure it never fails due to scaling
-            vehicle_capacity = 99999
+            # Create a binding capacity to ensure routes actually change
+            # based on the demands. If capacity is infinite, routes will be identical.
+            total_demand = max(np.sum(demands_true), np.sum(demands_est))
             num_vehicles = max(5, dests)
+            vehicle_capacity = max(10, int(total_demand / (num_vehicles * 0.7))) 
+            
+            # Ensure we have enough vehicles if the random demands are very high
+            if total_demand > num_vehicles * vehicle_capacity:
+                num_vehicles = int(total_demand / vehicle_capacity) + 2
             
             solver_true = VRPSolver(dist_matrix, demands_true, num_vehicles, vehicle_capacity, depot_index=0)
             cost_true = solver_true.solve()['total_distance']
@@ -65,7 +73,7 @@ def run_scenario(nodes=15, origins=4, dests=4, noise=1.0, reg=0.5, run_vrp=False
     except Exception as e:
         return {"success": False, "error": str(e)}
 
-def run_test_suite(name, scenarios, run_vrp=False):
+def run_test_suite(name: str, scenarios: List[Dict[str, Any]], run_vrp: bool = False) -> None:
     """
     Runs a list of scenarios, aggregates the results, and prints a formatted block.
     """
