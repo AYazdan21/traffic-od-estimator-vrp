@@ -1,5 +1,16 @@
 from ortools.constraint_solver import routing_enums_pb2
 from ortools.constraint_solver import pywrapcp
+import numpy as np
+
+def calculate_demands(od_pairs, od_matrix_flat, num_nodes):
+    """
+    Calculates the total demand at each destination node by summing up 
+    all trips arriving at that node from any origin.
+    """
+    demands = np.zeros(num_nodes)
+    for idx, (origin, dest) in enumerate(od_pairs):
+        demands[dest] += od_matrix_flat[idx]
+    return demands
 
 class VRPSolver:
     def __init__(self, distance_matrix, demands, num_vehicles, vehicle_capacity, depot_index=0):
