@@ -1,0 +1,8 @@
+networkx
+numpy
+scipy
+cvxpy
+ortools
+matplotlib
+jupyter
+nbformat
