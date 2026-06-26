@@ -2,10 +2,11 @@ import cvxpy as cp
 import numpy as np
 
 class ODEstimator:
-    def __init__(self, P_matrix, link_counts_obs, regularization_weight=0.1):
+    def __init__(self, P_matrix, link_counts_obs, regularization_weight=0.1, reg_type='l1'):
         self.P = P_matrix
         self.link_counts = link_counts_obs
         self.lambda_reg = regularization_weight
+        self.reg_type = reg_type.lower()
         self.num_edges, self.num_od_pairs = self.P.shape
         self.OD_est = None 
 
@@ -15,8 +16,11 @@ class ODEstimator:
         # Reconstruction Error: How well does our guess match the sensors?
         reconstruction_error = cp.sum_squares(self.P @ OD_var - self.link_counts)
         
-        # Regularization Penalty: L2 norm to handle the underdetermined nature.
-        regularization = self.lambda_reg * cp.sum_squares(OD_var)
+        # Regularization Penalty
+        if self.reg_type == 'l1':
+            regularization = self.lambda_reg * cp.norm(OD_var, 1)
+        else: # l2
+            regularization = self.lambda_reg * cp.sum_squares(OD_var)
     
         objective = cp.Minimize(reconstruction_error + regularization)
         constraints = [OD_var >= 0]
