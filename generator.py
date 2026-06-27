@@ -11,11 +11,11 @@ class DataGenerator:
         self.edge_prob = edge_prob
         self.num_origins = num_origins
         self.num_destinations = num_destinations
-        self.seed = seed  # Original seed, never mutated
-        self.actual_seed = seed  # May differ from self.seed if retries were needed
-        self.poisson_lambda = poisson_lambda  # Average trips per OD pair; Poisson(10) gives realistic urban traffic volumes
-        self.min_edge_weight = min_edge_weight  # Edge cost range representing travel time/distance between intersections
-        self.max_edge_weight = max_edge_weight  # Edge cost range representing travel time/distance between intersections
+        self.seed = seed  
+        self.actual_seed = seed  
+        self.poisson_lambda = poisson_lambda
+        self.min_edge_weight = min_edge_weight  
+        self.max_edge_weight = max_edge_weight  
         self.rng = np.random.default_rng(seed)
         
         self.G = None
