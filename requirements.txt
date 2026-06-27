@@ -6,3 +6,4 @@ ortools
 matplotlib
 jupyter
 nbformat
+seaborn
