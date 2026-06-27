@@ -11,7 +11,7 @@ from vrp_solver import VRPSolver, calculate_demands
 
 from typing import Any, Dict, List
 
-def run_scenario(nodes: int = 15, origins: int = 4, dests: int = 4, noise: float = 1.0, reg: float = 0.5, run_vrp: bool = False, seed: int = 42) -> Dict[str, Any]:
+def run_scenario(nodes: int = 15, origins: int = 4, dests: int = 4, noise: float = 1.0, reg: float = 0.5, reg_type: str = 'l1', run_vrp: bool = False, seed: int = 42) -> Dict[str, Any]:
     """
     Runs a single simulation scenario and returns the error metrics.
     """
@@ -21,7 +21,7 @@ def run_scenario(nodes: int = 15, origins: int = 4, dests: int = 4, noise: float
         data = gen.generate_all(noise_std=noise)
         
         # 2. Estimate OD
-        estimator = ODEstimator(data['P_matrix'], data['link_counts'], regularization_weight=reg)
+        estimator = ODEstimator(data['P_matrix'], data['link_counts'], regularization_weight=reg, reg_type=reg_type)
         OD_est = estimator.estimate()
         metrics = estimator.evaluate(data['OD_true'])
         
@@ -145,7 +145,7 @@ def main():
     # 3. Hyperparameter Test (Varying L2 Penalty)
     for reg_weight in [0.0, 0.5, 5.0]:
         reg_scenarios = [
-            {"nodes": 15, "noise": 1.5, "reg": reg_weight, "seed": s} for s in range(300, 305)
+            {"nodes": 15, "noise": 1.5, "reg": reg_weight, "reg_type": "l2", "seed": s} for s in range(300, 305)
         ]
         run_test_suite(f"L2 Regularization Weight: {reg_weight}", reg_scenarios, run_vrp=args.vrp)
 
