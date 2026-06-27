@@ -10,9 +10,7 @@ def calculate_demands(
 ) -> np.ndarray:
     """
     Calculates the total demand at each destination node.
-
     Demand at each destination is the sum of all trips arriving at that node
-    from any origin (column sum interpretation per the spec: 'مجموع ستون هر مقصد').
     """
     demands = np.zeros(num_nodes)
     for idx, (origin, dest) in enumerate(od_pairs):
@@ -41,20 +39,21 @@ class VRPSolver:
     def solve(self) -> dict:
         """Solves the CVRP trying multiple initial strategies, returns the best solution."""
         strategies = [
-            routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC,
-            routing_enums_pb2.FirstSolutionStrategy.SAVINGS,
-            routing_enums_pb2.FirstSolutionStrategy.CHRISTOFIDES,
+            (routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC, "PATH_CHEAPEST_ARC"),
+            (routing_enums_pb2.FirstSolutionStrategy.SAVINGS, "SAVINGS"),
+            (routing_enums_pb2.FirstSolutionStrategy.CHRISTOFIDES, "CHRISTOFIDES"),
         ]
         
         best_solution: Optional[dict] = None
         best_cost: float = float('inf')
         
-        for strategy in strategies:
+        for strategy, strategy_name in strategies:
             try:
                 result = self._solve_with_strategy(strategy)
                 if result and result['total_distance'] < best_cost:
                     best_cost = result['total_distance']
                     best_solution = result
+                    best_solution['strategy'] = strategy_name
             except:
                 continue
         
@@ -173,6 +172,6 @@ if __name__ == "__main__":
     solver = VRPSolver(dist_matrix, demands, num_vehicles=2, vehicle_capacity=10, time_limit_seconds=5)
     result = solver.solve()
     
-    print(f"VRP Solved successfully! Total Fleet Distance: {result['total_distance']}")
+    print(f"VRP Solved successfully! Strategy used: {result['strategy']} | Total Fleet Distance: {result['total_distance']}")
     for route in result['routes']:
         print(f"Vehicle {route['vehicle_id']}: Path {route['route']} | Load: {route['load']} | Dist: {route['distance']}")
