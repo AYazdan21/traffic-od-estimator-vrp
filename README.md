@@ -42,7 +42,7 @@ The pipeline covers:
 
 OD estimation is a severely **underdetermined system**. The number of unknown OD pairs ($n^2$) far exceeds the number of observed link counts. Mathematically:
 
-$$P \times OD = \text{link\_counts}$$
+$$P \times OD = \texttt{link counts}$$
 
 where $P$ is the assignment matrix mapping OD flows to links via shortest paths. Because the system is underdetermined, infinitely many OD matrices produce the *exact same* sensor readings. This means:
 
@@ -58,11 +58,11 @@ We prove this by computing the **Singular Value Decomposition (SVD)** of $P$, re
 
 We formulate OD estimation as a constrained convex optimization problem using `cvxpy`:
 
-$$\min_{OD} \quad \|P \cdot OD - \text{counts}\|_2^2 + \lambda \cdot R(OD) \quad \text{s.t.} \quad OD \geq 0$$
+$$\min_{OD} \; \lVert P \cdot OD - c \rVert_2^2 + \lambda \cdot R(OD) \quad \textrm{s.t.} \quad OD \geq 0$$
 
 where $R(OD)$ is the regularization term:
-- **L1 (Lasso):** $R(OD) = \|OD\|_1$ — promotes sparsity
-- **L2 (Ridge):** $R(OD) = \|OD\|_2^2$ — promotes smoothness
+- **L1 (Lasso):** $R(OD) = \lVert OD \rVert_1$ — promotes sparsity
+- **L2 (Ridge):** $R(OD) = \lVert OD \rVert_2^2$ — promotes smoothness
 
 **Solver selection** is delegated to `cvxpy`'s auto-detection. L1 creates a Second-Order Cone Program (solved by `ECOS`), while L2 creates a Quadratic Program (solved by `OSQP`). This ensures optimal solver-problem matching without hardcoding.
 
@@ -118,7 +118,7 @@ We discovered a critical asymmetry between L1 and L2 regularization under cross-
 
 **Why L1 cannot be tuned via CV:**
 
-Under the non-negativity constraint ($OD \geq 0$), the L1 penalty simplifies to a linear sum $\lambda \sum OD_{ij}$, acting purely as volume shrinkage. This makes the CV objective **monotonically decreasing** in $\lambda$, forcing the tuner to always select the smallest possible value. The regularization effectively cannot be tuned — we call this the **Non-Negative Monotonicity Trap**.
+Under the non-negativity constraint ( $OD \geq 0$ ), the L1 penalty simplifies to a linear sum $\lambda \sum OD\_{ij}$, acting purely as volume shrinkage. This makes the CV objective **monotonically decreasing** in $\lambda$, forcing the tuner to always select the smallest possible value. The regularization effectively cannot be tuned — we call this the **Non-Negative Monotonicity Trap**.
 
 **The pragmatic trade-off:**
 - **L1** is naturally suited to sparse real-world traffic and outperforms L2 with default parameters
