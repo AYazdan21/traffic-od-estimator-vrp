@@ -1,0 +1,17 @@
+# Python virtual environment
+venv/
+env/
+
+Project Description/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
