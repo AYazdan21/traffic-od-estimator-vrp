@@ -14,6 +14,7 @@ class ODEstimator:
         self.num_edges, self.num_od_pairs = self.P.shape
         self.OD_est = None
         self.solver = solver
+        self.used_solver = None
 
     def estimate(self) -> np.ndarray:
         OD_var = cp.Variable(self.num_od_pairs)
@@ -32,6 +33,8 @@ class ODEstimator:
         
         problem = cp.Problem(objective, constraints)
         problem.solve(solver=self.solver)
+        
+        self.used_solver = problem.solver_stats.solver_name
         
         if problem.status not in ["optimal", "optimal_inaccurate"]:
             raise Exception("Solver could not find an optimal solution!")
@@ -86,6 +89,7 @@ if __name__ == "__main__":
     metrics = estimator.evaluate(data['OD_true'])
     
     print("\n--- Evaluation Results ---")
+    print(f"Algorithm Selected: {estimator.used_solver}")
     print(f"Reconstruction Norm (L2): {metrics['Reconstruction_Norm']:.2f}")
     print(f"Reconstruction Error (Count MAE): {metrics['Count_MAE']:.2f} cars off per sensor")
     print(f"True Error (OD MAE): {metrics['OD_MAE']:.2f} trips off per OD pair")
