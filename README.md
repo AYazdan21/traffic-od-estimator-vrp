@@ -67,9 +67,15 @@ where $R(OD)$ is the regularization term:
 **Solver selection** is delegated to `cvxpy`'s auto-detection. L1 creates a Second-Order Cone Program (solved by `ECOS`), while L2 creates a Quadratic Program (solved by `OSQP`). This ensures optimal solver-problem matching without hardcoding.
 
 <p align="center">
-  <img src="docs/od_estimation_baseline.png" width="800" alt="True vs Estimated OD Trips">
+  <img src="docs/od_estimation_baseline.png" width="800" alt="Baseline OD Estimation">
   <br>
-  <em>True vs Estimated OD trips under L1 and L2 regularization, in low-noise and high-noise environments.</em>
+  <em>Baseline (un-tuned, λ=0.5): True vs Estimated OD trips under L1 and L2, in low-noise and high-noise environments.</em>
+</p>
+
+<p align="center">
+  <img src="docs/od_estimation_tuned.png" width="800" alt="CV-Tuned OD Estimation">
+  <br>
+  <em>After CV tuning: L2 error drops significantly (21.4% → 14.6% in low noise), while L1 remains unchanged.</em>
 </p>
 
 ### Phase B: Vehicle Routing (CVRP)
